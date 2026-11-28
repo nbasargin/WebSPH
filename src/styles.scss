@@ -40,3 +40,10 @@ body {
     )
   );
 }
+
+/* snack bars: the overlay moves them to the bottom only after the first render – without this, the (light) snack bar
+   can flash at the top of the screen for one frame (e.g. the stop time notice, opened during an animation frame) */
+.cdk-global-overlay-wrapper:has(.sph-snack-bar) {
+  justify-content: center;
+  align-items: flex-end;
+}

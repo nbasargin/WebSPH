@@ -22,6 +22,7 @@ Requires Node.js (22.22+, 24.15+ or 26+) with npm.
 
 - Thesis UI moved to `/original`, new UI with Angular Material at `/`.
 - Scenario selection with cards; scenarios and settings can be linked via URL parameters (`?scenario=…`).
+- Settings panel (basic + advanced), copy link, boundary visualization (walls, mirrored or continued fluid).
 
 ### v1.0.0 – modernized (2026)
 

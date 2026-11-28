@@ -64,6 +64,8 @@
 - 2026-11-28 One smoothing length for simulation and visualization, no rendering settings – simpler UI (rejected: separate visualization h as in the thesis UI).
 - 2026-11-29 New UI renders with the 2D canvas API – sufficient for 1D shallow water, proven in the mockup; the cost is the CPU height evaluation anyway (rejected: copy of the WebGL renderer, originally a learning exercise; revisit only for 2D surfaces).
 - 2026-11-29 Icons: Material Icons font as on the homepage (128 kB, default of `<mat-icon>`, cache shared on `nbasargin.github.io`) – consistency, no icon list to maintain (rejected: Material Symbols subset 2 kB, full Material Symbols 325 kB).
+- 2026-11-29 Canvas only as high as top bar + domain, controls below on a ground-colored page (rejected: full-page canvas – boundary lines ended mid-page when the settings made the page scroll).
+- 2026-11-29 New renderer has the cost of the thesis renderer: 500 surface samples + exact particle heights, (500 + N)·N – comparable benchmarks, independent of the window size; optimized together with the simulation in step 6 (rejected: one sample per pixel, interpolated particle heights – wrong for single separated particles).
 - 2026-11-29 Setting values are kebab-case everywhere (e.g. `heun-fast`, `dam-break-wet`, `water-column` instead of `waterDrop`) – URL values equal code values, no mapping tables (rejected: separate URL values). Simulation results unchanged.
 - 2026-11-29 Initial bundle warning budget 750 kB (error 1 MB) – Material dialog, snackbar and form controls; thesis UI lazy loaded.
 - 2026-11-29 Picking a scenario does not update the URL – the address bar never claims to show the current state; sharing via "Copy link" only (rejected: replace URL on pick, URL synced with all settings).

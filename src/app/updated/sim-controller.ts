@@ -2,28 +2,37 @@ import { computed, Injectable, OnDestroy, signal } from '@angular/core';
 import { RenderLoop } from '../../sph/original/rendering/render-loop';
 import { Simulation } from '../../sph/original/simulation/simulation';
 import { getPreset, presets, SimConfig, simulationOptions } from '../../sph/updated/presets';
-import { CanvasRenderer, DomainRect, domainRect } from '../../sph/updated/rendering/canvas-renderer';
+import { CanvasRenderer, domainRect } from '../../sph/updated/rendering/canvas-renderer';
 
-/** Space for the top bar and the controls below the domain, in CSS pixels. */
+/** Space for the top bar (drawn over the sky) and for the controls below the canvas, in CSS pixels. */
 const LAYOUT = { top: 64, bottomSpace: 120, minFraction: 0.35, maxFraction: 0.6 };
+
+/** Settings that can be changed while the simulation exists (the start configuration needs a new simulation). */
+export type RuntimeSetting = 'boundary' | 'h' | 'integrator' | 'timeStepping' | 'dt' | 'dtLimit' | 'maxTime';
 
 /**
  * State of the new UI and its connection to simulation and renderer: one simulation step per frame while running.
- * The canvas covers the whole page; the domain rect tells the page where the ground area starts.
+ * The canvas is as high as the top bar plus the domain; the page continues below it in the ground color.
  */
 @Injectable()
 export class SimController implements OnDestroy {
+  /** current configuration incl. runtime changes (used for reset and links) */
   readonly config = signal<SimConfig>(presets[0].config);
   readonly preset = computed(() => getPreset(this.config().preset));
   readonly running = signal(false);
   readonly time = signal(0);
   readonly fps = signal(0);
-  readonly domain = signal<DomainRect>({ top: LAYOUT.top, height: 0 });
+  readonly nextTimeStep = signal(0);
+  /** display only: mirrored fluid over solid walls (always shown for cyclic boundaries) */
+  readonly showBoundary = signal(false);
+  /** called when the simulation stops (or cannot start) because the stop time is reached */
+  onStopTimeReached?: () => void;
 
   private canvas?: HTMLCanvasElement;
   private renderer?: CanvasRenderer;
   private sim?: Simulation;
   private resizeObserver?: ResizeObserver;
+  private readonly onWindowResize = () => this.draw();
   private readonly loop = new RenderLoop((fps) => {
     this.fps.set(fps);
     this.step();
@@ -34,12 +43,15 @@ export class SimController implements OnDestroy {
     this.renderer = new CanvasRenderer(canvas);
     this.resizeObserver = new ResizeObserver(() => this.draw());
     this.resizeObserver.observe(canvas);
+    // the domain height also depends on the window height
+    window.addEventListener('resize', this.onWindowResize);
     this.reset();
   }
 
   ngOnDestroy() {
     this.loop.stop();
     this.resizeObserver?.disconnect();
+    window.removeEventListener('resize', this.onWindowResize);
   }
 
   /** New simulation from a configuration (start configuration + runtime settings). */
@@ -55,6 +67,8 @@ export class SimController implements OnDestroy {
     } else if (this.sim.nextTimeStep() > 0) {
       this.running.set(true);
       this.loop.start();
+    } else {
+      this.onStopTimeReached?.();
     }
   }
 
@@ -66,6 +80,43 @@ export class SimController implements OnDestroy {
     this.draw();
   }
 
+  /** Changes a runtime setting of the running simulation; it is kept on reset and included in links. */
+  set<K extends RuntimeSetting>(key: K, value: SimConfig[K]) {
+    this.config.update((c) => ({ ...c, [key]: value }));
+    const sim = this.sim;
+    if (!sim) return;
+    const c = this.config();
+    switch (key) {
+      case 'boundary':
+        sim.env.setBoundaryType(c.boundary);
+        break;
+      case 'h':
+        sim.env.setSmoothingLength(c.h);
+        break;
+      case 'integrator':
+        sim.setIntegratorType(c.integrator);
+        break;
+      case 'timeStepping':
+        sim.timeSteppingMode = c.timeStepping;
+        break;
+      case 'dt':
+        sim.fixedTimeStep = c.dt;
+        break;
+      case 'dtLimit':
+        sim.timeStepLimit = c.dtLimit > 0 ? c.dtLimit : -1;
+        break;
+      case 'maxTime':
+        sim.maxTime = c.maxTime > 0 ? c.maxTime : -1;
+        break;
+    }
+    this.draw();
+  }
+
+  setShowBoundary(show: boolean) {
+    this.showBoundary.set(show);
+    this.draw();
+  }
+
   private stop() {
     this.loop.stop();
     this.running.set(false);
@@ -73,8 +124,10 @@ export class SimController implements OnDestroy {
   }
 
   private step() {
-    if (!this.sim || this.sim.nextTimeStep() <= 0) {
+    if (!this.sim) return;
+    if (this.sim.nextTimeStep() <= 0) {
       this.stop();
+      this.onStopTimeReached?.();
       return;
     }
     this.sim.update();
@@ -84,9 +137,10 @@ export class SimController implements OnDestroy {
 
   private draw() {
     if (!this.sim || !this.canvas || !this.renderer) return;
+    this.nextTimeStep.set(this.sim.nextTimeStep());
+    const rect = domainRect(this.canvas.clientWidth, window.innerHeight, this.sim.env.bounds, LAYOUT);
+    this.canvas.style.height = `${Math.round(rect.top + rect.height)}px`;
     this.renderer.resize();
-    const rect = domainRect(this.canvas.clientWidth, this.canvas.clientHeight, this.sim.env.bounds, LAYOUT);
-    this.domain.set(rect);
-    this.renderer.render(this.sim.env, rect);
+    this.renderer.render(this.sim.env, rect, { showBoundary: this.showBoundary() });
   }
 }

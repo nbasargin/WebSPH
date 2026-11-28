@@ -33,11 +33,12 @@ Simple to use and to showcase: pick a scenario with one click, hit play. Full co
 
 Chosen from mockups: variant A ("immersive").
 
-- Full-screen canvas; controls as overlays that never cover the water: only the sky above the domain
-  and the ground area below it.
-- Top bar in the sky: scenario chip (opens the selection), copy link, link to the thesis UI.
-- Ground area: reset, play/pause (FAB), simulation time, FPS, settings toggle; settings panel below.
-- Narrow / portrait screens: domain gets a taller aspect ratio (to try), controls move below the canvas, page scrolls.
+- Canvas as high as the top bar + domain (like the thesis UI); the page below continues in the ground color, so canvas
+  and page blend. Controls never cover the water.
+- Top bar over the sky: scenario chip (opens the selection), copy link, link to the thesis UI.
+- Below the canvas: reset, play/pause (FAB), simulation time, FPS, settings toggle; settings panel below.
+- Domain height: natural aspect ratio, limited so the controls stay visible; taller in portrait. Page scrolls if the
+  settings do not fit.
 - Desktop first; on mobile at least "pick a preset, play" must work well.
 
 ## Scenario selection
@@ -62,8 +63,13 @@ The view shows ~10% of the domain width beyond each side (the ghost zone alone, 
 - Cyclic: no wall, a thin line marks the boundary; the fluid continues with the opposite side. "Show boundary
   condition" is checked and disabled (hint: always shown for cyclic boundaries).
 - Visual settings like this are not part of the copied link.
-- Current state (slice 2): gray wall over the full page height with the mirrored fluid always shown; the refinement
-  above is done with slice 4 (needs the advanced settings).
+- Rendering cost as in the thesis renderer: (500 + N) height evaluations of O(N) – 500 surface samples across the
+  domain (`env.fluidHeight`) plus the exact height of every particle. Margins reuse these values (mirrored/shifted).
+  Faster height evaluation comes with the faster simulation (step 6). Known limit (kept, as in the thesis): 500
+  samples are too few for very small smoothing lengths (e.g. fluid separation with h = 0.01 shows artifacts). Detailed benchmarks (Firefox, Chrome, vs. thesis
+  UI) are still open; before this, the new UI used up to 900 samples incl. margins and felt slower.
+- Drawing order: ground color over the whole canvas, sky above the ground surface, water, lines – no antialiasing
+  seams between shapes of the same color.
 - Limitation: cyclic boundary with different ground heights at both ends is a discontinuity – drawn as is
   (abrupt ground step, particles teleport up or down when crossing, gaining or losing energy).
   Idea for later: offset the continuation by the height difference so the ground appears continuous
@@ -88,9 +94,9 @@ No speed coloring of particles; a better direction visualization is an idea: [`i
    [`mockups/`](mockups/) as reference for the Angular implementation.
 2. Implementation on branch `new-ui` in small reviewable slices:
    1. ✅ Routing (`/` new UI placeholder, `/original` thesis UI), Material theme, thesis styles scoped to `/original`.
-   2. ✅ Full-screen canvas (2D canvas renderer incl. boundary visualization) + play/pause.
+   2. ✅ Canvas (2D canvas renderer incl. boundary visualization) + play/pause.
    3. ✅ Scenario sheet + URL presets (Custom card hidden until the builder exists).
-   4. ⬜ Settings panel + copy link + boundary visualization refinement.
+   4. ✅ Settings panel (loaded on demand) + copy link + boundary visualization refinement.
    5. ⬜ Custom builder.
    6. ⬜ Analytical line.
    7. ⬜ Thumbnails.

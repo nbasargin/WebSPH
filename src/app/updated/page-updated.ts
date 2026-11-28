@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { afterNextRender, Component, ElementRef, inject, viewChild } from '@angular/core';
+import { afterNextRender, Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -7,18 +7,19 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { getPreset, PresetId } from '../../sph/updated/presets';
 import { darkColors } from '../../sph/updated/rendering/canvas-renderer';
-import { configFromParams } from '../../sph/updated/url-config';
+import { configFromParams, paramsForConfig } from '../../sph/updated/url-config';
 import { ScenarioSheetComponent, ScenarioSheetData } from './scenario-sheet';
+import { SettingsPanelComponent } from './settings-panel';
 import { SimController } from './sim-controller';
 
 /**
- * New UI (work in progress, see planning/new-ui.md): full-page canvas, top bar in the sky,
- * controls in the ground area below the domain – never on top of the water.
+ * New UI (work in progress, see planning/new-ui.md): canvas with the top bar in the sky,
+ * controls below it on the ground-colored page – never on top of the water.
  * The URL (?scenario=… plus overrides) is read once; UI changes never update it.
  */
 @Component({
   selector: 'sph-page-updated',
-  imports: [DecimalPipe, MatButtonModule, MatIconModule, RouterLink],
+  imports: [DecimalPipe, MatButtonModule, MatIconModule, RouterLink, SettingsPanelComponent],
   providers: [SimController],
   styleUrl: './page-updated.scss',
   host: { '[style.background]': 'groundColor' },
@@ -31,11 +32,14 @@ import { SimController } from './sim-controller';
         <mat-icon iconPositionEnd>expand_more</mat-icon>
       </button>
       <span class="spacer"></span>
+      <button matIconButton (click)="copyLink()" title="Copy link to this configuration" aria-label="Copy link">
+        <mat-icon>link</mat-icon>
+      </button>
       <a matIconButton routerLink="/original" title="Original thesis UI" aria-label="Original thesis UI">
         <mat-icon>history_edu</mat-icon>
       </a>
     </header>
-    <div class="dock" [style.margin-top.px]="ctl.domain().top + ctl.domain().height">
+    <div class="dock">
       <div class="controls">
         <button matIconButton (click)="ctl.reset()" title="Reset" aria-label="Reset">
           <mat-icon>replay</mat-icon>
@@ -52,8 +56,27 @@ import { SimController } from './sim-controller';
           <span>{{ ctl.time() | number: '1.2-2' }} s</span>
           <span class="fps">{{ ctl.running() ? (ctl.fps() | number: '1.0-0') : '–' }} fps</span>
         </div>
+        <button
+          matIconButton
+          [class.active]="settingsOpen()"
+          (click)="settingsOpen.set(!settingsOpen())"
+          title="Settings"
+          aria-label="Settings"
+          [attr.aria-expanded]="settingsOpen()"
+        >
+          <mat-icon>tune</mat-icon>
+        </button>
       </div>
-      <p class="description">{{ ctl.preset().description }}</p>
+      <!-- settings replace the description; the panel is loaded when first opened (prefetched when idle) -->
+      @defer (when settingsOpen(); prefetch on idle) {
+        @if (settingsOpen()) {
+          <sph-settings-panel class="panel" [(advanced)]="advancedOpen" />
+        } @else {
+          <p class="description">{{ ctl.preset().description }}</p>
+        }
+      } @placeholder {
+        <p class="description">{{ ctl.preset().description }}</p>
+      }
     </div>
   `,
 })
@@ -63,6 +86,8 @@ export class PageUpdatedComponent {
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
+  protected readonly settingsOpen = signal(false);
+  protected readonly advancedOpen = signal(false);
 
   constructor() {
     const query = inject(ActivatedRoute).snapshot.queryParamMap;
@@ -70,6 +95,10 @@ export class PageUpdatedComponent {
     for (const key of query.keys) for (const value of query.getAll(key)) search.append(key, value);
     const { config, selected, ignored } = configFromParams(search);
     this.ctl.config.set(config);
+    this.ctl.onStopTimeReached = () =>
+      this.snackBar.open('Stop time reached – reset, or change "Stop at" in the settings to continue', 'OK', {
+        duration: 5000,
+      });
 
     afterNextRender(() => {
       this.ctl.init(this.canvas().nativeElement);
@@ -79,6 +108,15 @@ export class PageUpdatedComponent {
       // landing page: scenario selection unless the URL selects a scenario
       if (!selected) this.openSheet();
     });
+  }
+
+  /** Link to the current configuration: preset + settings that differ from it. */
+  protected copyLink() {
+    const url = new URL('?' + paramsForConfig(this.ctl.config()).toString(), document.baseURI).toString();
+    navigator.clipboard.writeText(url).then(
+      () => this.snackBar.open('Link copied', undefined, { duration: 3000 }),
+      () => this.snackBar.open(url, 'OK'),
+    );
   }
 
   protected openSheet() {

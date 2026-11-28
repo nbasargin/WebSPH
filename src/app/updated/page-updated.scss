@@ -1,14 +1,13 @@
+/* background in the ground color (host binding): seamless continuation below the canvas */
 :host {
-  display: flow-root; /* keeps the dock margin inside, otherwise it collapses through the host */
+  display: block;
   position: relative;
   min-height: 100dvh;
 }
+/* height = top bar + domain, set by the controller */
 canvas {
-  position: absolute;
-  inset: 0 0 auto 0;
-  width: 100%;
-  height: 100dvh;
   display: block;
+  width: 100%;
 }
 header {
   position: absolute;
@@ -55,4 +54,14 @@ header {
   max-width: 480px;
   text-align: center;
   color: var(--mat-sys-on-surface-variant);
+}
+.panel {
+  width: min(560px, 100%);
+  background: color-mix(in srgb, var(--mat-sys-surface-container) 92%, transparent);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--mat-sys-corner-large);
+}
+.active {
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
 }

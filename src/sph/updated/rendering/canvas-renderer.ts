@@ -1,9 +1,15 @@
 import { Environment } from '../../original/simulation/environment';
 import { Bounds } from '../../original/simulation/simulation-options';
-import { cubic1D } from '../../original/simulation/smoothing-kernel';
 
 /** Fraction of the domain width shown beyond each boundary. */
 export const MARGIN = 0.1;
+
+/**
+ * Surface samples across the domain (as in the thesis renderer), plus MARGIN * DOMAIN_SAMPLES per margin.
+ * Fixed number: cost independent of the canvas size, boundaries fall exactly on samples.
+ */
+export const DOMAIN_SAMPLES = 500;
+const MARGIN_SAMPLES = Math.round(MARGIN * DOMAIN_SAMPLES);
 
 export interface SimColors {
   skyTop: string;
@@ -12,7 +18,6 @@ export interface SimColors {
   waterDeep: string;
   ground: string;
   groundEdge: string;
-  wall: string;
   boundaryLine: string;
   movingRight: string;
   movingLeft: string;
@@ -26,7 +31,6 @@ export const darkColors: SimColors = {
   waterDeep: '#0b4a55',
   ground: '#2e2620',
   groundEdge: '#a08a70',
-  wall: '#5b6066',
   boundaryLine: '#9fb5b8',
   movingRight: '#ffb870',
   movingLeft: '#8fe3a0',
@@ -43,12 +47,15 @@ export interface DomainRectOptions {
   top: number;
   /** space to keep free below the domain, e.g. for controls */
   bottomSpace: number;
-  /** domain height as fraction of the canvas height: stretched up to min (portrait), limited to max */
+  /** domain height as fraction of the available height: stretched up to min (portrait), limited to max */
   minFraction: number;
   maxFraction: number;
 }
 
-/** Domain rect with the natural aspect ratio, stretched or limited to fractions of the canvas height. */
+/**
+ * Domain rect with the natural aspect ratio for the given width, stretched or limited to fractions of the
+ * available height (e.g. the viewport height).
+ */
 export function domainRect(width: number, height: number, b: Bounds, o: DomainRectOptions): DomainRect {
   const natural = (width / ((b.xMax - b.xMin) * (1 + 2 * MARGIN))) * (b.yMax - b.yMin);
   const available = height - o.top - o.bottomSpace;
@@ -58,8 +65,11 @@ export function domainRect(width: number, height: number, b: Bounds, o: DomainRe
 
 /**
  * Renders the fluid with the 2D canvas API. The view covers the domain plus MARGIN on each side, showing the
- * boundary condition: solid = wall with the mirrored fluid, cyclic = dashed line with the fluid continued from the
- * other side. The canvas width is used completely; the ground fills everything below the fluid.
+ * boundary condition: solid = wall (optionally with the mirrored fluid), cyclic = dashed line with the fluid continued
+ * from the other side. The canvas width is used completely; the ground fills everything below the fluid.
+ *
+ * Cost per frame as in the thesis renderer: (DOMAIN_SAMPLES + N) height evaluations (each O(N)) – surface samples
+ * plus the exact height of every particle. The margins reuse these values (mirrored or shifted).
  */
 export class CanvasRenderer {
   private readonly ctx: CanvasRenderingContext2D;
@@ -82,14 +92,15 @@ export class CanvasRenderer {
     }
   }
 
-  /** Renders the current state; the simulation smoothing length is also used for the fluid surface. */
-  render(env: Environment, rect: DomainRect, options: { particles?: boolean } = {}) {
-    const h = env.smoothingLength;
-    const { ctx, colors: col } = this;
-    const W = this.canvas.clientWidth;
-    const H = this.canvas.clientHeight;
+  /**
+   * Renders the current state; the simulation smoothing length is also used for the fluid surface.
+   * showBoundary: mirrored fluid over solid walls (cyclic continuation is always shown).
+   */
+  render(env: Environment, rect: DomainRect, options: { particles?: boolean; showBoundary?: boolean } = {}) {
+    const { ctx, colors: col, canvas } = this;
+    const W = canvas.clientWidth;
+    const H = canvas.clientHeight;
     if (W === 0 || H === 0) return;
-    const dpr = this.canvas.width / W;
     const b = env.bounds;
     const t = env.state.time;
     const L = b.xMax - b.xMin;
@@ -97,121 +108,128 @@ export class CanvasRenderer {
     const vx0 = b.xMin - m;
     const vx1 = b.xMax + m;
     const cyclic = env.boundary.type === 'cyclic';
+    const showImages = cyclic || !!options.showBoundary;
     const px = (x: number) => ((x - vx0) / (vx1 - vx0)) * W;
     const py = (y: number) => rect.top + ((b.yMax - y) / (b.yMax - b.yMin)) * rect.height;
 
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const sky = ctx.createLinearGradient(0, 0, 0, rect.top + rect.height);
-    sky.addColorStop(0, col.skyTop);
-    sky.addColorStop(1, col.skyBottom);
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, W, H);
+    // background in the ground color, covering all device pixels (also partially covered ones at the edges):
+    // shapes drawn on top never leave antialiasing seams of another color
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = col.ground;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
 
-    // particle positions incl. images beyond the boundaries: mirrored (solid) or shifted (cyclic)
-    const particles = env.state.particles;
-    const reach = m + 2 * h;
-    const positions: number[] = [];
-    for (let i = 0; i < particles.length; i++) {
-      const x = particles[i].posX;
-      positions.push(x);
-      if (x - b.xMin < reach) positions.push(cyclic ? x + L : 2 * b.xMin - x);
-      if (b.xMax - x < reach) positions.push(cyclic ? x - L : 2 * b.xMax - x);
+    // surface samples: computed in the domain, copied into the margins (mirrored for solid, shifted for cyclic)
+    const n = DOMAIN_SAMPLES + 2 * MARGIN_SAMPLES;
+    const iMin = MARGIN_SAMPLES;
+    const iMax = MARGIN_SAMPLES + DOMAIN_SAMPLES;
+    const xs = new Float64Array(n + 1);
+    const gs = new Float64Array(n + 1);
+    const ys = new Float64Array(n + 1);
+    for (let i = 0; i <= n; i++) xs[i] = vx0 + ((vx1 - vx0) * i) / n;
+    xs[iMin] = b.xMin; // boundaries exactly on samples (no gap between water and wall)
+    xs[iMax] = b.xMax;
+    for (let i = iMin; i <= iMax; i++) {
+      gs[i] = env.groundHeight(xs[i], t);
+      ys[i] = gs[i] + env.fluidHeight(xs[i]);
     }
-    const volume = env.particleVolume;
-    const fluid = (x: number) => {
-      let sum = 0;
-      for (let i = 0; i < positions.length; i++) sum += cubic1D(x - positions[i], h);
-      return sum * volume;
-    };
-    // ground beyond the boundary: mirrored (solid) or continued from the other side (cyclic, discontinuity as is)
-    const inside = (x: number) =>
-      x < b.xMin ? (cyclic ? x + L : 2 * b.xMin - x) : x > b.xMax ? (cyclic ? x - L : 2 * b.xMax - x) : x;
-    const ground = (x: number) => env.groundHeight(inside(x), t);
-
-    const n = Math.min(900, Math.round(W));
-    const xs: number[] = [];
-    const gs: number[] = [];
-    const ys: number[] = [];
-    for (let i = 0; i <= n; i++) {
-      const x = vx0 + ((vx1 - vx0) * i) / n;
-      const g = ground(x);
-      xs.push(x);
-      gs.push(g);
-      ys.push(g + fluid(x));
+    for (let i = 0; i < iMin; i++) {
+      const j = cyclic ? i + DOMAIN_SAMPLES : 2 * iMin - i;
+      gs[i] = gs[j];
+      ys[i] = ys[j];
     }
-    const water = ctx.createLinearGradient(0, rect.top, 0, rect.top + rect.height);
-    water.addColorStop(0, col.water);
-    water.addColorStop(1, col.waterDeep);
+    for (let i = iMax + 1; i <= n; i++) {
+      const j = cyclic ? i - DOMAIN_SAMPLES : 2 * iMax - i;
+      gs[i] = gs[j];
+      ys[i] = ys[j];
+    }
 
-    /** Filled area between top and bottom (canvas bottom if omitted) for sample indices i0..i1. */
-    const band = (i0: number, i1: number, top: number[], bottom?: number[]) => {
+    /** Path along the samples i0..i1 at heights top, back along bottom (or along the canvas bottom). */
+    const band = (i0: number, i1: number, top: Float64Array, bottom?: Float64Array) => {
       ctx.beginPath();
       for (let i = i0; i <= i1; i++) ctx.lineTo(px(xs[i]), py(top[i]));
       for (let i = i1; i >= i0; i--) ctx.lineTo(px(xs[i]), bottom ? py(bottom[i]) : H);
       ctx.closePath();
       ctx.fill();
     };
-    const iMin = Math.ceil(((b.xMin - vx0) / (vx1 - vx0)) * n);
-    const iMax = Math.floor(((b.xMax - vx0) / (vx1 - vx0)) * n);
+    const line = (x0: number, y0: number, x1: number, y1: number) => {
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x1, y1);
+      ctx.stroke();
+    };
 
-    // domain: water, ground, ground edge
+    // sky: above the ground surface; in solid margins only above the domain top (the wall is ground)
+    const sky = ctx.createLinearGradient(0, 0, 0, rect.top + rect.height);
+    sky.addColorStop(0, col.skyTop);
+    sky.addColorStop(1, col.skyBottom);
+    ctx.fillStyle = sky;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(W, 0);
+    if (cyclic) {
+      for (let i = n; i >= 0; i--) ctx.lineTo(px(xs[i]), py(gs[i]));
+    } else {
+      ctx.lineTo(W, rect.top);
+      ctx.lineTo(px(b.xMax), rect.top);
+      for (let i = iMax; i >= iMin; i--) ctx.lineTo(px(xs[i]), py(gs[i]));
+      ctx.lineTo(px(b.xMin), rect.top);
+      ctx.lineTo(0, rect.top);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    // water: domain opaque, margins half transparent
+    const water = ctx.createLinearGradient(0, rect.top, 0, rect.top + rect.height);
+    water.addColorStop(0, col.water);
+    water.addColorStop(1, col.waterDeep);
     ctx.fillStyle = water;
     band(iMin, iMax, ys, gs);
-    ctx.fillStyle = col.ground;
-    band(iMin, iMax, gs);
+    if (showImages) {
+      ctx.globalAlpha = cyclic ? 0.4 : 0.35;
+      band(0, iMin, ys, gs);
+      band(iMax, n, ys, gs);
+      ctx.globalAlpha = 1;
+    }
+
+    // ground surface; solid: inner faces of the walls, cyclic: dashed boundary lines
     ctx.strokeStyle = col.groundEdge;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     for (let i = iMin; i <= iMax; i++) ctx.lineTo(px(xs[i]), py(gs[i]));
     ctx.stroke();
-
-    // margins
-    for (const [i0, i1, xb] of [
-      [0, iMin, b.xMin],
-      [iMax, n, b.xMax],
-    ]) {
-      if (cyclic) {
-        ctx.globalAlpha = 0.65;
-        ctx.fillStyle = col.ground;
-        band(i0, i1, gs);
-        ctx.globalAlpha = 0.4;
-        ctx.fillStyle = water;
-        band(i0, i1, ys, gs);
-        ctx.globalAlpha = 1;
-        ctx.strokeStyle = col.boundaryLine;
-        ctx.setLineDash([4, 4]);
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(px(xb), rect.top);
-        ctx.lineTo(px(xb), H);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      } else {
-        ctx.fillStyle = col.wall;
-        ctx.fillRect(px(xs[i0]), rect.top, px(xs[i1]) - px(xs[i0]), H - rect.top);
-        ctx.globalAlpha = 0.35;
-        ctx.fillStyle = water;
-        band(i0, i1, ys, gs);
-        ctx.globalAlpha = 1;
-      }
+    if (cyclic) {
+      ctx.strokeStyle = col.boundaryLine;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      line(px(b.xMin), rect.top, px(b.xMin), py(gs[iMin]));
+      line(px(b.xMax), rect.top, px(b.xMax), py(gs[iMax]));
+      ctx.setLineDash([]);
+    } else {
+      line(px(b.xMin), py(gs[iMin]), px(b.xMin), rect.top);
+      line(px(b.xMax), py(gs[iMax]), px(b.xMax), rect.top);
     }
 
-    // particles on the fluid surface, colored by speed; images in the margins half transparent
+    // particles on the fluid surface (exact height), colored by speed; images in the margins half transparent
     if (options.particles === false) return;
+    const particles = env.state.particles;
     let maxSpeed = 1e-9;
     for (let i = 0; i < particles.length; i++) maxSpeed = Math.max(maxSpeed, Math.abs(particles[i].speedX));
     const size = 1.6;
-    const dot = (x: number, speed: number, alpha: number) => {
+    const dot = (x: number, y: number, speed: number, alpha: number) => {
       const c = Math.sqrt(Math.abs(speed) / maxSpeed);
       ctx.globalAlpha = alpha * (0.35 + 0.65 * c);
       ctx.fillStyle = c < 0.05 ? col.still : speed > 0 ? col.movingRight : col.movingLeft;
-      ctx.fillRect(px(x) - size / 2, py(ground(x) + fluid(x)) - size / 2, size, size);
+      ctx.fillRect(px(x) - size / 2, py(y) - size / 2, size, size);
     };
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
-      dot(p.posX, p.speedX, 1);
-      if (p.posX - b.xMin < m) dot(cyclic ? p.posX + L : 2 * b.xMin - p.posX, cyclic ? p.speedX : -p.speedX, 0.35);
-      if (b.xMax - p.posX < m) dot(cyclic ? p.posX - L : 2 * b.xMax - p.posX, cyclic ? p.speedX : -p.speedX, 0.35);
+      const y = env.groundHeight(p.posX, t) + env.fluidHeight(p.posX);
+      dot(p.posX, y, p.speedX, 1);
+      if (!showImages) continue;
+      // images at the same height: mirrored (solid, opposite speed) or shifted by the domain width (cyclic)
+      if (p.posX - b.xMin < m) dot(cyclic ? p.posX + L : 2 * b.xMin - p.posX, y, cyclic ? p.speedX : -p.speedX, 0.35);
+      if (b.xMax - p.posX < m) dot(cyclic ? p.posX - L : 2 * b.xMax - p.posX, y, cyclic ? p.speedX : -p.speedX, 0.35);
     }
     ctx.globalAlpha = 1;
   }
