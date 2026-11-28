@@ -117,7 +117,7 @@ function distributeParticles(particles: Particle[], distribution: ParticleDistri
       break;
 
     // dam at x = 0.5, fluid height 1 on the left and 0.5 on the right side
-    case 'damBreakWet': {
+    case 'dam-break-wet': {
       const leftSpacePercentage = (0.5 - b.xMin) / (b.xMax - b.xMin);
       // 2 left / (2 left + 1 right), see thesis
       const leftMassPercentage = (leftSpacePercentage * 2) / (1 + leftSpacePercentage);
@@ -128,12 +128,12 @@ function distributeParticles(particles: Particle[], distribution: ParticleDistri
     }
 
     // dam at x = 0.5, no fluid on the right side
-    case 'damBreakDry':
+    case 'dam-break-dry':
       distribute(particles, b.xMin, 0.5, 0, n - 1);
       break;
 
     // uniform water level with an additional column of water at [0, 1]
-    case 'waterDrop': {
+    case 'water-column': {
       const numStackedParticles = Math.floor(n / 3);
       const lastWaterDropID = n - numStackedParticles - 1;
       distribute(particles, b.xMin, b.xMax, 0, lastWaterDropID);

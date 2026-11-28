@@ -1,6 +1,6 @@
 {
-  "files": ["src/main.ts"],
-  "include": ["src/**/*.d.ts"],
+  "files": [],
+  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.spec.json" }],
   "compileOnSave": false,
   "compilerOptions": {
     "strict": true,
@@ -15,8 +15,7 @@
     "resolveJsonModule": true,
     "importHelpers": true,
     "target": "ES2022",
-    "module": "preserve",
-    "types": []
+    "module": "preserve"
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,

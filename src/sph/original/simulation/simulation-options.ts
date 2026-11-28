@@ -3,10 +3,10 @@ import { GroundProfile } from './ground/ground-profile';
 /** Gravitational acceleration in m/s². */
 export const GRAVITY = 9.81;
 
-export type IntegratorType = 'euler' | 'heunNaive' | 'heunStd' | 'heunFast';
+export type IntegratorType = 'euler' | 'heun-naive' | 'heun-std' | 'heun-fast';
 export type BoundaryType = 'cyclic' | 'solid';
-export type ParticleDistribution = 'uniform' | 'damBreakWet' | 'damBreakDry' | 'waterDrop';
-export type TimeSteppingMode = 'fixed' | 'dynStable' | 'dynFast';
+export type ParticleDistribution = 'uniform' | 'dam-break-wet' | 'dam-break-dry' | 'water-column';
+export type TimeSteppingMode = 'fixed' | 'dyn-stable' | 'dyn-fast';
 
 export interface Bounds {
   xMin: number;

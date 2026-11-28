@@ -41,8 +41,8 @@ export const referenceCases: ReferenceCase[] = [
   { name: 'collapsing-water-column', scenario: collapsingWaterColumn },
   // integrators
   { name: 'wet-dam-break-euler', scenario: wetDamBreak, overrides: { integratorType: 'euler' } },
-  { name: 'wet-dam-break-heun-naive', scenario: wetDamBreak, overrides: { integratorType: 'heunNaive' } },
-  { name: 'wet-dam-break-heun-std', scenario: wetDamBreak, overrides: { integratorType: 'heunStd' } },
+  { name: 'wet-dam-break-heun-naive', scenario: wetDamBreak, overrides: { integratorType: 'heun-naive' } },
+  { name: 'wet-dam-break-heun-std', scenario: wetDamBreak, overrides: { integratorType: 'heun-std' } },
   // boundary, time stepping
   { name: 'constant-slope-cyclic', scenario: constantSlope, overrides: { boundaryType: 'cyclic' } },
   { name: 'wet-dam-break-fixed-dt', scenario: wetDamBreak, overrides: { timeSteppingMode: 'fixed' } },

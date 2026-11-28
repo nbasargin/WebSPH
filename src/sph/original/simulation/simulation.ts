@@ -63,9 +63,9 @@ export class Simulation {
     switch (mode) {
       case 'fixed':
         return this.fixedTimeStep;
-      case 'dynFast':
+      case 'dyn-fast':
         return maxTimeStepFast(particles, h, GRAVITY);
-      case 'dynStable':
+      case 'dyn-stable':
         return maxTimeStepStable(particles, h, GRAVITY);
     }
   }
@@ -75,11 +75,11 @@ function createIntegrator(type: IntegratorType, env: Environment): Integrator {
   switch (type) {
     case 'euler':
       return new Euler(env);
-    case 'heunStd':
+    case 'heun-std':
       return new HeunOriginal(env);
-    case 'heunNaive':
+    case 'heun-naive':
       return new HeunNaive(env);
-    case 'heunFast':
+    case 'heun-fast':
       return new HeunFast(env);
   }
 }

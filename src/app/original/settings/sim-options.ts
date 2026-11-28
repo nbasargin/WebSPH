@@ -81,8 +81,8 @@ export class SimOptionsComponent {
   protected readonly c = inject(SimController);
   protected readonly integrators = [
     { value: 'euler', label: 'Euler' },
-    { value: 'heunNaive', label: 'Heun (naive)' },
-    { value: 'heunStd', label: 'Heun (standard)' },
-    { value: 'heunFast', label: 'Heun (fast)' },
+    { value: 'heun-naive', label: 'Heun (naive)' },
+    { value: 'heun-std', label: 'Heun (standard)' },
+    { value: 'heun-fast', label: 'Heun (fast)' },
   ] as const;
 }

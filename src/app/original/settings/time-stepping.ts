@@ -52,7 +52,7 @@ import { SimController } from '../controller';
           <input
             type="radio"
             class="radiobutton"
-            value="dynStable"
+            value="dyn-stable"
             name="timestep-type"
             [ngModel]="c.dtMode()"
             (ngModelChange)="c.setDtMode($event)"
@@ -70,7 +70,7 @@ import { SimController } from '../controller';
           <input
             type="radio"
             class="radiobutton"
-            value="dynFast"
+            value="dyn-fast"
             name="timestep-type"
             [ngModel]="c.dtMode()"
             (ngModelChange)="c.setDtMode($event)"

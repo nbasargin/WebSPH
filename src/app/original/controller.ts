@@ -30,12 +30,12 @@ export class SimController implements OnDestroy {
   readonly numParticles = signal(500);
 
   // simulation options
-  readonly integrator = signal<IntegratorType>('heunFast');
+  readonly integrator = signal<IntegratorType>('heun-fast');
   readonly smoothingLength = signal(0);
   readonly boundary = signal<BoundaryType>('solid');
 
   // time stepping
-  readonly dtMode = signal<TimeSteppingMode>('dynStable');
+  readonly dtMode = signal<TimeSteppingMode>('dyn-stable');
   readonly dtFixed = signal(0);
   readonly dtLimitEnabled = signal(false);
   readonly dtLimit = signal(0.005);
@@ -169,8 +169,8 @@ export class SimController implements OnDestroy {
   }
 
   private updateTiming() {
-    this.dtDynFast.set(this.sim.timeStepForMode('dynFast'));
-    this.dtDynStable.set(this.sim.timeStepForMode('dynStable'));
+    this.dtDynFast.set(this.sim.timeStepForMode('dyn-fast'));
+    this.dtDynStable.set(this.sim.timeStepForMode('dyn-stable'));
     this.dtNext.set(this.sim.nextTimeStep());
     this.totalTime.set(this.sim.totalTime);
   }
