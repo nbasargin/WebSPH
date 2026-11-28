@@ -67,3 +67,8 @@
 .advanced-toggle {
   justify-self: start;
 }
+
+.hint {
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}

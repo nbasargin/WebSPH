@@ -21,8 +21,23 @@ header {
 .brand {
   font: var(--mat-sys-title-large);
 }
+.brand {
+  /* narrow screens: more room for the scenario button */
+  @media (max-width: 480px) {
+    display: none;
+  }
+}
 .scenario {
   --mat-button-outlined-label-text-color: var(--mat-sys-on-surface);
+  min-width: 0;
+  flex-shrink: 1;
+}
+/* single line; long titles are cut off with … on very narrow screens */
+.scenario-title {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .spacer {
   flex: 1;

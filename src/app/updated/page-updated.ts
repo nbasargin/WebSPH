@@ -26,8 +26,8 @@ import { SimController } from './sim-controller';
   template: `
     <header>
       <span class="brand">WebSPH</span>
-      <button matButton="outlined" class="scenario" (click)="openSheet()">
-        {{ ctl.preset().title }}
+      <button matButton="outlined" class="scenario" (click)="openSheet()" [title]="ctl.preset().title">
+        <span class="scenario-title">{{ ctl.preset().title }}</span>
         <mat-icon iconPositionEnd>expand_more</mat-icon>
       </button>
       <span class="spacer"></span>

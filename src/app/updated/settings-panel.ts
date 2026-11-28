@@ -147,10 +147,13 @@ import { RuntimeSetting, SettingChange, SimConfig } from '../../sph/updated/pres
             [checked]="cyclic() || showBoundary()"
             [disabled]="cyclic()"
             (change)="showBoundaryChange.emit($event.checked)"
-            [title]="cyclic() ? 'Always shown for cyclic boundaries' : ''"
           >
             Show boundary condition
           </mat-checkbox>
+          <!-- visible hint instead of a tooltip: disabled controls get no mouse events, and touch has no hover -->
+          @if (cyclic()) {
+            <span class="hint">Always shown for cyclic boundaries</span>
+          }
         </div>
       }
     }
