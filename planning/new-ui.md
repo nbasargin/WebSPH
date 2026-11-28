@@ -57,8 +57,9 @@ Chosen from mockups: variant A ("immersive").
 
 ## Analytical validation
 
-Wet dam break shows the analytical solution as a line over the water, as in the thesis UI
-(`simulation/validation/analytical-dam-break.ts`; only valid for the wet dam break setup).
+Not part of the new UI: the analytical dam break solution stays in the thesis UI (`/original`), which is about
+validating the SPH results; the new UI focuses on ease of use. A line plus its setting, hint and applicability checks
+confused new users more than it helped.
 
 ## Boundary visualization
 
@@ -105,6 +106,6 @@ No speed coloring of particles; a better direction visualization is an idea: [`i
    3. ✅ Scenario sheet + URL presets (Custom card hidden until the builder exists).
    4. ✅ Settings panel (loaded on demand) + copy link + boundary visualization refinement.
    5. ✅ Custom builder (dialog loaded on demand, shares the settings form with the panel).
-   6. ⬜ Analytical line.
+   6. ❌ Analytical line – dropped after trying it (see analytical validation).
    7. ⬜ Thumbnails.
 3. Claude checks slices in Chrome (Claude in Chrome extension) at several widths; the user reviews with `npm start`.
