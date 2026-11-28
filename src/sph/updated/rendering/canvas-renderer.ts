@@ -82,7 +82,9 @@ export class CanvasRenderer {
     }
   }
 
-  render(env: Environment, rect: DomainRect, h = env.smoothingLength) {
+  /** Renders the current state; the simulation smoothing length is also used for the fluid surface. */
+  render(env: Environment, rect: DomainRect, options: { particles?: boolean } = {}) {
+    const h = env.smoothingLength;
     const { ctx, colors: col } = this;
     const W = this.canvas.clientWidth;
     const H = this.canvas.clientHeight;
@@ -195,6 +197,7 @@ export class CanvasRenderer {
     }
 
     // particles on the fluid surface, colored by speed; images in the margins half transparent
+    if (options.particles === false) return;
     let maxSpeed = 1e-9;
     for (let i = 0; i < particles.length; i++) maxSpeed = Math.max(maxSpeed, Math.abs(particles[i].speedX));
     const size = 1.6;

@@ -89,7 +89,7 @@ No speed coloring of particles; a better direction visualization is an idea: [`i
 2. Implementation on branch `new-ui` in small reviewable slices:
    1. ✅ Routing (`/` new UI placeholder, `/original` thesis UI), Material theme, thesis styles scoped to `/original`.
    2. ✅ Full-screen canvas (2D canvas renderer incl. boundary visualization) + play/pause.
-   3. ⬜ Scenario sheet + URL presets.
+   3. ✅ Scenario sheet + URL presets (Custom card hidden until the builder exists).
    4. ⬜ Settings panel + copy link + boundary visualization refinement.
    5. ⬜ Custom builder.
    6. ⬜ Analytical line.

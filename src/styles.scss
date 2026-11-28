@@ -30,3 +30,13 @@ body {
   font-family: 'Fira Sans', 'Helvetica Neue', sans-serif;
   margin: 0;
 }
+
+/* full-screen dialog (scenario selection), opaque */
+.sph-full-screen-dialog {
+  @include mat.dialog-overrides(
+    (
+      container-shape: 0,
+      container-color: var(--mat-sys-surface),
+    )
+  );
+}

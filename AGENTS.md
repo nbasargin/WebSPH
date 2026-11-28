@@ -23,6 +23,7 @@ Commands: `npm start` (dev server), `npm run build`, `npm test`, `npm run format
 ## Project Structure
 
 - `src/main.ts` – bootstrap, `src/app/app.ts` – root component, `src/app/routes.ts` – routes.
+- `tsconfig.json` – shared options; `tsconfig.app.json` – build, `tsconfig.spec.json` – Jest (also used by the editor).
 - `src/sph/original/` – original (thesis) simulation, framework-agnostic, no Angular imports:
   - `simulation/` – `Simulation` (time stepping, integrator), `Environment` (parameters + `FluidState`,
     SPH height/acceleration sums, O(N²)), integrators, boundaries, ground profiles.
@@ -30,7 +31,10 @@ Commands: `npm start` (dev server), `npm run build`, `npm test`, `npm run format
   - `test/` – reference data, generator and Jest spec.
 - `src/app/original/` – original UI at `/original`: `page-original.ts`, `controller.ts` (signal-based state + actions),
   `settings/` panels; component-scoped styles (`page-original.scss`, panels share `settings/settings.scss`).
+- `src/sph/updated/` – new UI logic without Angular: presets (`presets.ts`), URL parameters (`url-config.ts`),
+  2D canvas renderer (`rendering/`), tests (`test/`).
 - `src/app/updated/` – new UI at `/` (work in progress, see `planning/new-ui.md`); Material theme in `src/styles.scss`.
+  The thesis UI route is lazy loaded.
 
 ## Hosting
 

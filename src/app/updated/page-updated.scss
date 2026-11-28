@@ -23,8 +23,7 @@ header {
   font: var(--mat-sys-title-large);
 }
 .scenario {
-  font: var(--mat-sys-title-small);
-  color: var(--mat-sys-on-surface-variant);
+  --mat-button-outlined-label-text-color: var(--mat-sys-on-surface);
 }
 .spacer {
   flex: 1;
