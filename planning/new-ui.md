@@ -21,7 +21,7 @@ Simple to use and to showcase: pick a scenario with one click, hit play. Full co
   - basic: smoothing length, boundary, stop at
   - advanced (collapsed): time stepping (mode Fixed / Stable / Fast, one slider in seconds – "Value" for fixed,
     "Limit to" with checkbox for the dynamic modes, same row layout in all modes – and the next time step, both with
-    4 decimals), integrator
+    4 decimals), integrator, "Show boundary condition" checkbox (see boundary visualization)
 - While the settings are hidden, the scenario description is shown in their place.
 - The custom builder shows the start configuration (particles, initial water, ground) above the same settings form.
 - One smoothing length for simulation and visualization, constant particle size: no rendering settings.
@@ -56,8 +56,14 @@ Wet dam break shows the analytical solution as a line over the water, as in the 
 
 The view shows ~10% of the domain width beyond each side (the ghost zone alone, 2h, is too small to see).
 
-- Solid: gray wall beyond the boundary, overdrawn with the mirrored fluid in a half-transparent tone.
-- Cyclic: no wall, a thin line marks the boundary; the fluid continues with the opposite side.
+- Solid: wall in ground color from the domain top down to the ground, inner face outlined like the ground surface.
+  The mirrored fluid is drawn half transparent over the wall only if "Show boundary condition" is checked (default off).
+  Heights near the wall are always computed with the mirrored particles – only the drawing changes.
+- Cyclic: no wall, a thin line marks the boundary; the fluid continues with the opposite side. "Show boundary
+  condition" is checked and disabled (hint: always shown for cyclic boundaries).
+- Visual settings like this are not part of the copied link.
+- Current state (slice 2): gray wall over the full page height with the mirrored fluid always shown; the refinement
+  above is done with slice 4 (needs the advanced settings).
 - Limitation: cyclic boundary with different ground heights at both ends is a discontinuity – drawn as is
   (abrupt ground step, particles teleport up or down when crossing, gaining or losing energy).
   Idea for later: offset the continuation by the height difference so the ground appears continuous
@@ -84,7 +90,7 @@ No speed coloring of particles; a better direction visualization is an idea: [`i
    1. ✅ Routing (`/` new UI placeholder, `/original` thesis UI), Material theme, thesis styles scoped to `/original`.
    2. ✅ Full-screen canvas (2D canvas renderer incl. boundary visualization) + play/pause.
    3. ⬜ Scenario sheet + URL presets.
-   4. ⬜ Settings panel + copy link.
+   4. ⬜ Settings panel + copy link + boundary visualization refinement.
    5. ⬜ Custom builder.
    6. ⬜ Analytical line.
    7. ⬜ Thumbnails.
