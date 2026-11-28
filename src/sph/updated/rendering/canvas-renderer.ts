@@ -159,22 +159,20 @@ export class CanvasRenderer {
       ctx.stroke();
     };
 
-    // sky: above the ground surface; in solid margins only above the domain top (the wall is ground)
+    // sky: above the ground surface; solid: only between the walls (the walls are ground)
     const sky = ctx.createLinearGradient(0, 0, 0, rect.top + rect.height);
     sky.addColorStop(0, col.skyTop);
     sky.addColorStop(1, col.skyBottom);
     ctx.fillStyle = sky;
     ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(W, 0);
     if (cyclic) {
+      ctx.moveTo(0, 0);
+      ctx.lineTo(W, 0);
       for (let i = n; i >= 0; i--) ctx.lineTo(px(xs[i]), py(gs[i]));
     } else {
-      ctx.lineTo(W, rect.top);
+      ctx.moveTo(px(b.xMin), rect.top);
       ctx.lineTo(px(b.xMax), rect.top);
       for (let i = iMax; i >= iMin; i--) ctx.lineTo(px(xs[i]), py(gs[i]));
-      ctx.lineTo(px(b.xMin), rect.top);
-      ctx.lineTo(0, rect.top);
     }
     ctx.closePath();
     ctx.fill();

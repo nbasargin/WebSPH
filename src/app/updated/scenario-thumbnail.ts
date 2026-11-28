@@ -35,7 +35,7 @@ export class ScenarioThumbnailComponent {
         if (canvas.clientWidth === 0) return;
         renderer.resize();
         const h = canvas.clientHeight;
-        renderer.render(sim.env, { top: h * 0.08, height: h * 0.72 }, { particles: false });
+        renderer.render(sim.env, { top: 0, height: h * 0.8 }, { particles: false });
       };
       const observer = new ResizeObserver(draw);
       observer.observe(canvas);

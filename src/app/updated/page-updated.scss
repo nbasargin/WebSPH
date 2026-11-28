@@ -4,15 +4,15 @@
   position: relative;
   min-height: 100dvh;
 }
-/* height = top bar + domain, set by the controller */
+/* height = domain, set by the controller */
 canvas {
   display: block;
   width: 100%;
 }
+/* own bar above the canvas: the simulation never reaches into it */
 header {
-  position: absolute;
-  inset: 0 0 auto 0;
   height: 64px;
+  background: var(--mat-sys-surface);
   display: flex;
   align-items: center;
   gap: var(--glob-spacing-m);
@@ -64,4 +64,7 @@ header {
 .active {
   background: var(--mat-sys-secondary-container);
   color: var(--mat-sys-on-secondary-container);
+}
+.initial {
+  font: var(--mat-sys-body-small);
 }

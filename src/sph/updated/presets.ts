@@ -43,6 +43,24 @@ export interface Preset {
   config: SimConfig;
 }
 
+/**
+ * Domain height of every preset and custom simulation: same canvas size everywhere. Higher than in the thesis
+ * scenarios (1.4924) – more room above the water; the y range only affects the display, not the simulation.
+ */
+export const DOMAIN_HEIGHT = 1.7;
+
+/** Domain with the common height above yMin. */
+function domain(xMin: number, xMax: number, yMin: number): Bounds {
+  return { xMin, xMax, yMin, yMax: yMin + DOMAIN_HEIGHT };
+}
+
+/** Lower domain bound per ground type for custom simulations (like the presets with that ground). */
+const customYMin: Record<GroundType, number> = { flat: -0.3, slope: -0.6, tilting: -0.55, waves: -0.1 };
+
+function customBounds(ground: GroundType): Bounds {
+  return domain(-2.5, 3.5, customYMin[ground]);
+}
+
 const grounds: Record<GroundType, () => GroundProfile> = {
   flat: () => new ConstLinearGround(0, 0),
   slope: () => new ConstLinearGround(0.07, -0.4),
@@ -73,7 +91,8 @@ const defaults: Omit<SimConfig, 'preset'> = {
 
 /**
  * Presets of the new UI. Values follow the thesis scenarios (src/sph/original/scenarios), which stay unchanged
- * for the thesis UI and the reference tests; differences: fluid separation uses h = 0.05 (thesis: 0.025).
+ * for the thesis UI and the reference tests; differences: fluid separation uses h = 0.05 (thesis: 0.025),
+ * all domains are higher (DOMAIN_HEIGHT).
  * The first preset is the default.
  */
 export const presets: Preset[] = [
@@ -82,7 +101,7 @@ export const presets: Preset[] = [
     fluidVolume: 4.5,
     title: 'Wet dam break',
     description: 'A dam breaks with water on both sides – the classic test case.',
-    bounds: { xMin: -2.5, xMax: 3.5, yMin: -0.3, yMax: 1.1924 },
+    bounds: domain(-2.5, 3.5, -0.3),
     config: { ...defaults, preset: 'wet-dam-break' },
   },
   {
@@ -90,7 +109,7 @@ export const presets: Preset[] = [
     fluidVolume: 3.5,
     title: 'Dry dam break',
     description: 'A dam breaks onto dry ground. Stops at 0.5 s, before particles get too fast.',
-    bounds: { xMin: -3, xMax: 3, yMin: -0.3, yMax: 1.1924 },
+    bounds: domain(-3, 3, -0.3),
     config: { ...defaults, preset: 'dry-dam-break', distribution: 'dam-break-dry', h: 0.1, maxTime: 0.5 },
   },
   {
@@ -98,7 +117,7 @@ export const presets: Preset[] = [
     fluidVolume: 2,
     title: 'Collapsing column',
     description: 'A water column collapses into two waves that wrap around the cyclic boundary.',
-    bounds: { xMin: -1, xMax: 5, yMin: -0.3, yMax: 1.1924 },
+    bounds: domain(-1, 5, -0.3),
     config: {
       ...defaults,
       preset: 'collapsing-column',
@@ -114,7 +133,7 @@ export const presets: Preset[] = [
     fluidVolume: 3,
     title: 'Slope',
     description: 'Water flows down a constant slope and settles.',
-    bounds: { xMin: 0, xMax: 6, yMin: -0.4, yMax: 1.0924 },
+    bounds: domain(0, 6, -0.4),
     config: {
       ...defaults,
       preset: 'slope',
@@ -130,7 +149,7 @@ export const presets: Preset[] = [
     fluidVolume: 3,
     title: 'Tilting ground',
     description: 'The ground tilts back and forth and the water sloshes.',
-    bounds: { xMin: -3, xMax: 3, yMin: -0.4, yMax: 1.0924 },
+    bounds: domain(-3, 3, -0.4),
     config: {
       ...defaults,
       preset: 'tilting-ground',
@@ -146,7 +165,7 @@ export const presets: Preset[] = [
     fluidVolume: 2.5,
     title: 'Fluid separation',
     description: 'Moving ground waves split the water into pools and merge them again.',
-    bounds: { xMin: 0, xMax: 6, yMin: -0.1, yMax: 1.3924 },
+    bounds: domain(0, 6, -0.1),
     config: {
       ...defaults,
       preset: 'fluid-separation',
@@ -163,8 +182,8 @@ export const presets: Preset[] = [
     fluidVolume: 4.5,
     title: 'Custom',
     description: 'Choose particles, initial water, ground and boundary yourself.',
-    // the dam break distributions assume the dam at x = 0.5; y range fits all ground types
-    bounds: { xMin: -2.5, xMax: 3.5, yMin: -0.6, yMax: 1.4 },
+    // the dam break distributions assume the dam at x = 0.5; y range depends on the ground, see customBounds
+    bounds: customBounds('flat'),
     config: { ...defaults, preset: 'custom' },
   },
 ];
@@ -179,7 +198,7 @@ export function simulationOptions(config: SimConfig): SimulationOptions {
   return {
     integratorType: config.integrator,
     boundaryType: config.boundary,
-    bounds: { ...preset.bounds },
+    bounds: config.preset === 'custom' ? customBounds(config.ground) : { ...preset.bounds },
     ground: grounds[config.ground](),
     smoothingLength: config.h,
     particleNumber: config.particles,
@@ -192,4 +211,14 @@ export function simulationOptions(config: SimConfig): SimulationOptions {
     fluidVolume:
       config.distribution === preset.config.distribution ? preset.fluidVolume : fluidVolumes[config.distribution],
   };
+}
+
+/** Settings that can be changed while the simulation exists (the start configuration needs a new simulation). */
+export type RuntimeSetting = 'boundary' | 'h' | 'integrator' | 'timeStepping' | 'dt' | 'dtLimit' | 'maxTime';
+
+/** Change of one runtime setting, e.g. { key: 'h', value: 0.05 }. */
+export type SettingChange = { [K in RuntimeSetting]: { key: K; value: SimConfig[K] } }[RuntimeSetting];
+
+export function applyChange(config: SimConfig, change: SettingChange): SimConfig {
+  return { ...config, [change.key]: change.value };
 }

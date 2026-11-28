@@ -5,7 +5,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { getPreset, PresetId } from '../../sph/updated/presets';
+import { getPreset, PresetId, SimConfig } from '../../sph/updated/presets';
 import { darkColors } from '../../sph/updated/rendering/canvas-renderer';
 import { configFromParams, paramsForConfig } from '../../sph/updated/url-config';
 import { ScenarioSheetComponent, ScenarioSheetData } from './scenario-sheet';
@@ -13,7 +13,7 @@ import { SettingsPanelComponent } from './settings-panel';
 import { SimController } from './sim-controller';
 
 /**
- * New UI (work in progress, see planning/new-ui.md): canvas with the top bar in the sky,
+ * New UI (work in progress, see planning/new-ui.md): top bar, canvas with the simulation below it,
  * controls below it on the ground-colored page – never on top of the water.
  * The URL (?scenario=… plus overrides) is read once; UI changes never update it.
  */
@@ -24,7 +24,6 @@ import { SimController } from './sim-controller';
   styleUrl: './page-updated.scss',
   host: { '[style.background]': 'groundColor' },
   template: `
-    <canvas #canvas></canvas>
     <header>
       <span class="brand">WebSPH</span>
       <button matButton="outlined" class="scenario" (click)="openSheet()">
@@ -39,6 +38,7 @@ import { SimController } from './sim-controller';
         <mat-icon>history_edu</mat-icon>
       </a>
     </header>
+    <canvas #canvas></canvas>
     <div class="dock">
       <div class="controls">
         <button matIconButton (click)="ctl.reset()" title="Reset" aria-label="Reset">
@@ -70,12 +70,30 @@ import { SimController } from './sim-controller';
       <!-- settings replace the description; the panel is loaded when first opened (prefetched when idle) -->
       @defer (when settingsOpen(); prefetch on idle) {
         @if (settingsOpen()) {
-          <sph-settings-panel class="panel" [(advanced)]="advancedOpen" />
+          <sph-settings-panel
+            class="panel"
+            [config]="ctl.config()"
+            [nextTimeStep]="ctl.nextTimeStep()"
+            [showBoundary]="ctl.showBoundary()"
+            (settingChange)="ctl.apply($event)"
+            (showBoundaryChange)="ctl.setShowBoundary($event)"
+            [(advanced)]="advancedOpen"
+          />
         } @else {
-          <p class="description">{{ ctl.preset().description }}</p>
+          <p class="description">
+            {{ ctl.description() }}
+            @if (ctl.initialConditions(); as initial) {
+              <br /><span class="initial">{{ initial }}</span>
+            }
+          </p>
         }
       } @placeholder {
-        <p class="description">{{ ctl.preset().description }}</p>
+        <p class="description">
+          {{ ctl.description() }}
+          @if (ctl.initialConditions(); as initial) {
+            <br /><span class="initial">{{ initial }}</span>
+          }
+        </p>
       }
     </div>
   `,
@@ -133,8 +151,28 @@ export class PageUpdatedComponent {
       autoFocus: 'dialog',
     });
     ref.afterClosed().subscribe((id) => {
-      if (id) this.ctl.load(getPreset(id).config);
+      if (id === 'custom') this.openBuilder(wasRunning);
+      else if (id) this.ctl.load(getPreset(id).config);
       else if (wasRunning) this.ctl.toggle();
+    });
+  }
+
+  /** Custom simulation dialog (loaded on demand); starts with the current custom configuration or the defaults. */
+  private async openBuilder(resumeOnCancel: boolean) {
+    const { CustomBuilderComponent } = await import('./custom-builder');
+    const current = this.ctl.config();
+    const ref = this.dialog.open<InstanceType<typeof CustomBuilderComponent>, SimConfig, SimConfig>(
+      CustomBuilderComponent,
+      {
+        data: current.preset === 'custom' ? current : getPreset('custom').config,
+        width: '560px',
+        maxWidth: 'calc(100vw - 32px)',
+        autoFocus: 'dialog',
+      },
+    );
+    ref.afterClosed().subscribe((config) => {
+      if (config) this.ctl.load(config);
+      else if (resumeOnCancel) this.ctl.toggle();
     });
   }
 }

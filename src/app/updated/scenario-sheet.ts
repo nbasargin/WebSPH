@@ -9,7 +9,7 @@ export interface ScenarioSheetData {
   selected: PresetId;
 }
 
-/** Full-screen scenario selection: one card per preset, a click selects it (dialog result = preset id). */
+/** Full-screen scenario selection: one card per preset (custom opens the builder), dialog result = preset id. */
 @Component({
   selector: 'sph-scenario-sheet',
   imports: [MatButtonModule, MatDialogModule, MatIconModule, ScenarioThumbnailComponent],
@@ -26,7 +26,11 @@ export interface ScenarioSheetData {
       <div class="cards">
         @for (preset of presets; track preset.id) {
           <button class="card" [class.selected]="preset.id === data.selected" (click)="dialogRef.close(preset.id)">
-            <sph-scenario-thumbnail class="thumbnail" [preset]="preset" />
+            @if (preset.id === 'custom') {
+              <span class="thumbnail custom"><mat-icon>tune</mat-icon></span>
+            } @else {
+              <sph-scenario-thumbnail class="thumbnail" [preset]="preset" />
+            }
             <span class="title">{{ preset.title }}</span>
             <span class="description">{{ preset.description }}</span>
           </button>
@@ -38,6 +42,5 @@ export interface ScenarioSheetData {
 export class ScenarioSheetComponent {
   protected readonly dialogRef = inject<MatDialogRef<ScenarioSheetComponent, PresetId>>(MatDialogRef);
   protected readonly data = inject<ScenarioSheetData>(MAT_DIALOG_DATA);
-  // custom is hidden until the custom builder exists (only reachable via URL)
-  protected readonly presets = presets.filter((p) => p.id !== 'custom');
+  protected readonly presets = presets;
 }

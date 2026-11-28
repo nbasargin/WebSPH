@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, inject, linkedSignal, model } from '@angular/core';
+import { Component, computed, input, linkedSignal, model, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -8,12 +8,14 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSliderModule } from '@angular/material/slider';
-import { IntegratorType } from '../../sph/original/simulation/simulation-options';
-import { RuntimeSetting, SimController } from './sim-controller';
+import { integratorLabels, options } from '../../sph/updated/labels';
+import { RuntimeSetting, SettingChange, SimConfig } from '../../sph/updated/presets';
 
 /**
  * Runtime settings of the simulation: basic (smoothing length, boundary, stop time) and
  * advanced (time stepping, integrator, boundary display), see planning/new-ui.md.
+ * Shows a configuration and emits changes; used by the settings panel and the custom builder.
+ * Rows for the next time step and the boundary display are only shown if their inputs are set.
  */
 @Component({
   selector: 'sph-settings-panel',
@@ -44,7 +46,7 @@ import { RuntimeSetting, SimController } from './sim-controller';
       <span class="label">Boundary</span>
       <mat-button-toggle-group
         [value]="c().boundary"
-        (change)="ctl.set('boundary', $event.value)"
+        (change)="set('boundary', $event.value)"
         hideSingleSelectionIndicator
         aria-label="Boundary"
       >
@@ -83,7 +85,7 @@ import { RuntimeSetting, SimController } from './sim-controller';
         <span class="label">Time step</span>
         <mat-button-toggle-group
           [value]="c().timeStepping"
-          (change)="ctl.set('timeStepping', $event.value)"
+          (change)="set('timeStepping', $event.value)"
           hideSingleSelectionIndicator
           aria-label="Time stepping mode"
         >
@@ -117,17 +119,19 @@ import { RuntimeSetting, SimController } from './sim-controller';
         </div>
       </div>
 
-      <div class="row">
-        <span class="label">Next time step</span>
-        <span class="value">{{ ctl.nextTimeStep() | number: '1.4-4' }} s</span>
-      </div>
+      @if (nextTimeStep() !== undefined) {
+        <div class="row">
+          <span class="label">Next time step</span>
+          <span class="value">{{ nextTimeStep() | number: '1.4-4' }} s</span>
+        </div>
+      }
 
       <div class="row">
         <span class="label">Integrator</span>
         <mat-form-field appearance="outline" subscriptSizing="dynamic" class="select">
           <mat-select
             [value]="c().integrator"
-            (selectionChange)="ctl.set('integrator', $event.value)"
+            (selectionChange)="set('integrator', $event.value)"
             aria-label="Integrator"
           >
             @for (option of integrators; track option.value) {
@@ -137,25 +141,33 @@ import { RuntimeSetting, SimController } from './sim-controller';
         </mat-form-field>
       </div>
 
-      <div class="row">
-        <mat-checkbox
-          [checked]="cyclic() || ctl.showBoundary()"
-          [disabled]="cyclic()"
-          (change)="ctl.setShowBoundary($event.checked)"
-          [title]="cyclic() ? 'Always shown for cyclic boundaries' : ''"
-        >
-          Show boundary condition
-        </mat-checkbox>
-      </div>
+      @if (showBoundary() !== undefined) {
+        <div class="row">
+          <mat-checkbox
+            [checked]="cyclic() || showBoundary()"
+            [disabled]="cyclic()"
+            (change)="showBoundaryChange.emit($event.checked)"
+            [title]="cyclic() ? 'Always shown for cyclic boundaries' : ''"
+          >
+            Show boundary condition
+          </mat-checkbox>
+        </div>
+      }
     }
   `,
 })
 export class SettingsPanelComponent {
-  protected readonly ctl = inject(SimController);
-  /** advanced section expanded (kept by the page while the panel is hidden) */
+  readonly config = input.required<SimConfig>();
+  /** shown if set (not for the custom builder, where no simulation exists yet) */
+  readonly nextTimeStep = input<number>();
+  /** display option, shown if set */
+  readonly showBoundary = input<boolean>();
+  /** advanced section expanded (kept by the parent while the panel is hidden) */
   readonly advanced = model(false);
+  readonly settingChange = output<SettingChange>();
+  readonly showBoundaryChange = output<boolean>();
 
-  protected readonly c = this.ctl.config;
+  protected readonly c = this.config;
   protected readonly fixed = computed(() => this.c().timeStepping === 'fixed');
   protected readonly cyclic = computed(() => this.c().boundary === 'cyclic');
   /** last used values, shown while the stop time or the limit is disabled */
@@ -168,27 +180,26 @@ export class SettingsPanelComponent {
     computation: (dtLimit, previous) => (dtLimit > 0 ? dtLimit : (previous?.value ?? 0.005)),
   });
 
-  protected readonly integrators: { value: IntegratorType; label: string }[] = [
-    { value: 'euler', label: 'Euler' },
-    { value: 'heun-naive', label: 'Heun (naive)' },
-    { value: 'heun-std', label: 'Heun (standard)' },
-    { value: 'heun-fast', label: 'Heun (fast)' },
-  ];
+  protected readonly integrators = options(integratorLabels);
 
-  protected setNumber(key: RuntimeSetting & ('h' | 'dt' | 'dtLimit'), event: Event) {
-    this.ctl.set(key, (event.target as HTMLInputElement).valueAsNumber);
+  protected set<K extends RuntimeSetting>(key: K, value: SimConfig[K]) {
+    this.settingChange.emit({ key, value } as SettingChange);
+  }
+
+  protected setNumber(key: 'h' | 'dt' | 'dtLimit', event: Event) {
+    this.set(key, (event.target as HTMLInputElement).valueAsNumber);
   }
 
   protected setStopEnabled(enabled: boolean) {
-    this.ctl.set('maxTime', enabled ? this.stopTime() : 0);
+    this.set('maxTime', enabled ? this.stopTime() : 0);
   }
 
   protected setStopTime(event: Event) {
     const value = (event.target as HTMLInputElement).valueAsNumber;
-    if (value > 0) this.ctl.set('maxTime', value);
+    if (value > 0) this.set('maxTime', value);
   }
 
   protected setLimitEnabled(enabled: boolean) {
-    this.ctl.set('dtLimit', enabled ? this.limit() : 0);
+    this.set('dtLimit', enabled ? this.limit() : 0);
   }
 }

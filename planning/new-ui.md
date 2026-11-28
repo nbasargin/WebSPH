@@ -22,8 +22,14 @@ Simple to use and to showcase: pick a scenario with one click, hit play. Full co
   - advanced (collapsed): time stepping (mode Fixed / Stable / Fast, one slider in seconds – "Value" for fixed,
     "Limit to" with checkbox for the dynamic modes, same row layout in all modes – and the next time step, both with
     4 decimals), integrator, "Show boundary condition" checkbox (see boundary visualization)
-- While the settings are hidden, the scenario description is shown in their place.
+- While the settings are hidden, the description is shown in their place: scenario text, plus the initial conditions
+  that differ from the preset (from a link or the builder; custom: always the start configuration), e.g.
+  "Modified initial conditions: 1000 particles, initial boundary: cyclic." They describe the start or last reset –
+  runtime changes appear only after the next reset, when the simulation really starts with them.
 - The custom builder shows the start configuration (particles, initial water, ground) above the same settings form.
+- All domains have the same size (6 × 1.7, thesis: 6 × 1.4924, more room above the water; display only), so the
+  canvas size never changes between scenarios; custom simulations shift the y range per ground type (like the
+  presets with that ground).
 - One smoothing length for simulation and visualization, constant particle size: no rendering settings.
 - New UI presets are defined separately from the thesis scenarios (which stay unchanged for `/original` and the
   reference tests). Fluid separation uses h = 0.05 instead of 0.025 (thesis: rendered with 0.085) to avoid very thin peaks.
@@ -33,9 +39,10 @@ Simple to use and to showcase: pick a scenario with one click, hit play. Full co
 
 Chosen from mockups: variant A ("immersive").
 
-- Canvas as high as the top bar + domain (like the thesis UI); the page below continues in the ground color, so canvas
-  and page blend. Controls never cover the water.
-- Top bar over the sky: scenario chip (opens the selection), copy link, link to the thesis UI.
+- Top bar above the canvas (own background): scenario chip (opens the selection), copy link, link to the thesis UI.
+- Canvas below it, as high as the domain (like the thesis UI): water above the domain top is cut off, it never
+  reaches into the top bar. The page below continues in the ground color, so canvas and page blend. Controls never
+  cover the water.
 - Below the canvas: reset, play/pause (FAB), simulation time, FPS, settings toggle; settings panel below.
 - Domain height: natural aspect ratio, limited so the controls stay visible; taller in portrait. Page scrolls if the
   settings do not fit.
@@ -97,7 +104,7 @@ No speed coloring of particles; a better direction visualization is an idea: [`i
    2. ✅ Canvas (2D canvas renderer incl. boundary visualization) + play/pause.
    3. ✅ Scenario sheet + URL presets (Custom card hidden until the builder exists).
    4. ✅ Settings panel (loaded on demand) + copy link + boundary visualization refinement.
-   5. ⬜ Custom builder.
+   5. ✅ Custom builder (dialog loaded on demand, shares the settings form with the panel).
    6. ⬜ Analytical line.
    7. ⬜ Thumbnails.
 3. Claude checks slices in Chrome (Claude in Chrome extension) at several widths; the user reviews with `npm start`.

@@ -31,8 +31,8 @@ Commands: `npm start` (dev server), `npm run build`, `npm test`, `npm run format
   - `test/` – reference data, generator and Jest spec.
 - `src/app/original/` – original UI at `/original`: `page-original.ts`, `controller.ts` (signal-based state + actions),
   `settings/` panels; component-scoped styles (`page-original.scss`, panels share `settings/settings.scss`).
-- `src/sph/updated/` – new UI logic without Angular: presets (`presets.ts`), URL parameters (`url-config.ts`),
-  2D canvas renderer (`rendering/`), tests (`test/`).
+- `src/sph/updated/` – new UI logic without Angular: presets and settings (`presets.ts`), display names
+  (`labels.ts`), URL parameters (`url-config.ts`), 2D canvas renderer (`rendering/`), tests (`test/`).
 - `src/app/updated/` – new UI at `/` (work in progress, see `planning/new-ui.md`); Material theme in `src/styles.scss`.
   The thesis UI route is lazy loaded.
 

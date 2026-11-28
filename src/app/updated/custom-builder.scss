@@ -1,0 +1,61 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+  @include mat.theme(
+    (
+      density: -4,
+    )
+  );
+}
+
+/* start configuration: same row layout as the settings panel */
+.start {
+  display: grid;
+  gap: var(--glob-spacing-s);
+  padding-bottom: var(--glob-spacing-m);
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--glob-spacing-xs) var(--glob-spacing-m);
+  min-height: 40px;
+}
+
+.label {
+  font: var(--mat-sys-label-large);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.slider {
+  display: flex;
+  align-items: center;
+  gap: var(--glob-spacing-s);
+  flex: 1;
+  min-width: 220px;
+  max-width: 320px;
+
+  mat-slider {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.value {
+  min-width: 64px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.select {
+  width: 180px;
+}
+
+/* the settings panel brings its own padding; in the dialog only vertical spacing is needed */
+.settings {
+  padding: var(--glob-spacing-m) 0 0;
+}
