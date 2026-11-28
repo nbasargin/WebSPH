@@ -4,7 +4,7 @@ This project aims to bring an interactive fluid simulation based on the Smoothed
 
 ## Web demo
 
-Demo: https://nbasargin.github.io/WebSPH/
+Demo: https://nbasargin.github.io/WebSPH/ (thesis UI: https://nbasargin.github.io/WebSPH/original)
 
 Original demo (thesis version): http://websph.azurewebsites.net/
 
@@ -18,7 +18,7 @@ Requires Node.js (22.22+, 24.15+ or 26+) with npm.
 
 ## Changelog
 
-### v2.0.0 – new UI and faster simulation (in progress)
+### v2.0.0 – new UI (2026)
 
 - Thesis UI moved to `/original`, new UI with Angular Material at `/`.
 - Scenario selection with cards; scenarios and settings can be linked via URL parameters (`?scenario=…`).
