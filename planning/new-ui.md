@@ -82,10 +82,10 @@ No speed coloring of particles; a better direction visualization is an idea: [`i
    [`mockups/`](mockups/) as reference for the Angular implementation.
 2. Implementation on branch `new-ui` in small reviewable slices:
    1. ✅ Routing (`/` new UI placeholder, `/original` thesis UI), Material theme, thesis styles scoped to `/original`.
-   2. ⬜ Full-screen canvas + play/pause.
+   2. ✅ Full-screen canvas (2D canvas renderer incl. boundary visualization) + play/pause.
    3. ⬜ Scenario sheet + URL presets.
    4. ⬜ Settings panel + copy link.
    5. ⬜ Custom builder.
-   6. ⬜ Boundary visualization + analytical line.
+   6. ⬜ Analytical line.
    7. ⬜ Thumbnails.
 3. Claude checks slices in Chrome (Claude in Chrome extension) at several widths; the user reviews with `npm start`.
