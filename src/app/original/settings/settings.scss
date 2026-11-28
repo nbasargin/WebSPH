@@ -1,0 +1,73 @@
+/* Original (thesis) UI: settings panels, shared by all components in this folder. */
+
+.settings-block {
+  margin-bottom: 10px;
+  width: 100%;
+  display: inline-block;
+  /*word-break: 		break-all;*/
+}
+
+.settings-left {
+  width: 130px;
+  display: inline-block;
+  vertical-align: baseline;
+  padding-bottom: 2px;
+}
+
+.settings-left.middle {
+  vertical-align: middle;
+}
+
+.settings-right {
+  display: inline-block;
+  vertical-align: baseline;
+  padding-bottom: 2px;
+}
+
+.settings-right.middle {
+  vertical-align: middle;
+}
+
+h6 {
+  width: 100%;
+  font:
+    bold 18px Helvetica,
+    sans-serif;
+  color: #3e3e3e;
+  text-align: left;
+  margin-bottom: 4px;
+  margin-top: 0;
+  border-bottom: 1px solid #a6a6a6;
+}
+
+.button {
+  background-color: lightblue;
+  color: black;
+  width: 120px;
+  height: 26px;
+  text-align: center;
+  text-decoration: none;
+  display: inline-block;
+  font-size: 16px;
+}
+
+.button:hover {
+  background-color: skyblue;
+}
+
+.slider {
+  width: 110px;
+  margin-left: 0;
+}
+
+.radiobutton {
+  margin-left: 0;
+}
+
+.checkbox {
+  margin-left: 0;
+}
+
+.select {
+  width: 70px;
+}

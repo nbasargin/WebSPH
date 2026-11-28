@@ -17,7 +17,7 @@ Roadmap, decisions and ideas are in `planning/` – read `planning/README.md` fi
 
 ## Tech Stack
 
-Angular 22 (standalone, zoneless, signals) + TypeScript 6, raw WebGL 1, Jest for tests, Prettier (config in `package.json`).
+Angular 22 (standalone, zoneless, signals) + Angular Material 3 + TypeScript 6, raw WebGL 1, Jest for tests, Prettier (config in `package.json`).
 Commands: `npm start` (dev server), `npm run build`, `npm test`, `npm run format`.
 
 ## Project Structure
@@ -28,7 +28,9 @@ Commands: `npm start` (dev server), `npm run build`, `npm test`, `npm run format
     SPH height/acceleration sums, O(N²)), integrators, boundaries, ground profiles.
   - `rendering/` – WebGL renderer, render loop. `scenarios/` – predefined scenarios.
   - `test/` – reference data, generator and Jest spec.
-- `src/app/original/` – original UI: `page-original.ts`, `controller.ts` (signal-based state + actions), `settings/` panels.
+- `src/app/original/` – original UI at `/original`: `page-original.ts`, `controller.ts` (signal-based state + actions),
+  `settings/` panels; component-scoped styles (`page-original.scss`, panels share `settings/settings.scss`).
+- `src/app/updated/` – new UI at `/` (work in progress, see `planning/new-ui.md`); Material theme in `src/styles.scss`.
 
 ## Hosting
 

@@ -4,6 +4,7 @@ import { SimController } from '../controller';
 
 @Component({
   selector: 'sph-sim-options',
+  styleUrl: './settings.scss',
   preserveWhitespaces: true, // as in the original Angular 4 UI
   imports: [FormsModule],
   template: `

@@ -11,6 +11,7 @@ import { TimeSteppingComponent } from './settings/time-stepping';
 @Component({
   selector: 'sph-page-original',
   preserveWhitespaces: true, // as in the original Angular 4 UI
+  styleUrl: './page-original.scss',
   imports: [ScenarioComponent, SimControlComponent, SimOptionsComponent, TimeSteppingComponent, RenderingComponent],
   providers: [SimController],
   template: `

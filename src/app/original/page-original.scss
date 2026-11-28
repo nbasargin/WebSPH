@@ -1,0 +1,58 @@
+/* Original (thesis) UI: page layout. Replaces the former body styles (margin, background, font). */
+
+:host {
+  display: block;
+  min-height: 100vh;
+  padding: 8px;
+  color: black;
+  font-family: Helvetica, sans-serif;
+  background-color: honeydew;
+  color-scheme: light;
+}
+
+.root {
+  margin: 0 auto;
+  max-width: 1200px;
+  min-width: 200px;
+}
+
+.scalable-wrapper {
+  height: 0;
+  padding-bottom: 25%;
+  position: relative;
+}
+
+.scaled-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: 1px solid green;
+}
+
+.settings-container {
+  margin-top: 10px;
+  width: 100%;
+  overflow: hidden;
+  column-width: 330px;
+  column-gap: 15px;
+}
+
+h1 {
+  width: 100%;
+  font-family: Helvetica, sans-serif;
+  font-weight: bold;
+  text-align: left;
+  margin-bottom: 0;
+  margin-top: 0;
+}
+
+h2 {
+  width: 100%;
+  font-family: Helvetica, sans-serif;
+  color: #3e3e3e;
+  text-align: left;
+  margin-bottom: 7px;
+  margin-top: 0;
+}

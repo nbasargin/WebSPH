@@ -18,6 +18,10 @@ Requires Node.js (22.22+, 24.15+ or 26+) with npm.
 
 ## Changelog
 
+### v2.0.0 – new UI and faster simulation (in progress)
+
+- Thesis UI moved to `/original`, new UI with Angular Material at `/`.
+
 ### v1.0.0 – modernized (2026)
 
 - Hosted on GitHub Pages, deployed automatically by a GitHub Action.
