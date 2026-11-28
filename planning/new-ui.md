@@ -1,4 +1,4 @@
-# New UI (step 5, v2.0.0)
+# New UI (step 5, part of v2.0.0)
 
 Simple to use and to showcase: pick a scenario with one click, hit play. Full control in a custom mode that still looks clean.
 

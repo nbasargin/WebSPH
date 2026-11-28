@@ -17,7 +17,7 @@
 4. ✅ **Rename `master` → `main`**.
 5. 🟨 **Routing + new UI (v2.0.0)** – new minimalistic UI with Angular Material; thesis UI kept on a separate route.
    Design and steps in [`new-ui.md`](new-ui.md), work on branch `new-ui`.
-6. ⬜ **Faster simulation** – new variant faster than O(N²), see [`ideas/fast-neighbor-search.md`](ideas/fast-neighbor-search.md).
+6. ⬜ **Faster simulation (completes v2.0.0)** – new variant faster than O(N²), see [`ideas/fast-neighbor-search.md`](ideas/fast-neighbor-search.md).
    Generator can be pointed to the migrated code to serve as reference.
 7. ⬜ **More features** – pick from [`ideas/`](ideas/).
 
@@ -46,7 +46,7 @@
 - 2026-11-26 Tests with Jest, minimal setup (config in `package.json`).
 - 2026-11-26 Azure demo stays online as "original demo" – the thesis links to it.
 - 2026-11-26 Remove outdated code instead of keeping it – git history is the archive.
-- 2026-11-26 Versions: 0.9.2 = thesis version (tagged), 1.0.0 = modernized, 2.0.0 = new UI; changelog at the bottom of `README.md`.
+- 2026-11-26 Versions: 0.9.2 = thesis version (tagged), 1.0.0 = modernized, 2.0.0 = new UI + faster simulation (changed 2026-11-29: was new UI only, no version bump after the UI alone); changelog at the bottom of `README.md`.
 - 2026-11-26 Migration keeps simulation results bit-exact, verified by reference data (positions + speeds, float64, scenario defaults, 200 steps) – any difference is a regression.
 - 2026-11-26 Exception: Euler now computes the acceleration before moving particles – previously the first step after reset/integrator switch used acc = 0 or a stale value.
 - 2026-11-26 Gravity is a single constant (`9.81`) – it was never configurable in the UI.
