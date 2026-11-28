@@ -71,8 +71,8 @@ No speed coloring of particles; a better direction visualization is an idea: [`i
 
 ## Architecture
 
-- New renderer in `src/sph/updated/rendering/` (starts as a copy) for the full-screen layout and boundary visualization;
-  original renderer untouched.
+- New renderer in `src/sph/updated/rendering/` with the 2D canvas API (as in the mockup) for the full-screen layout
+  and boundary visualization; original WebGL renderer untouched.
 - Uses the original O(N²) simulation; the faster one from step 6 replaces it later.
 - Thesis UI styles scoped to `/original` (currently global in `src/styles.scss`).
 

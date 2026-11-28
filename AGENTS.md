@@ -3,7 +3,7 @@
 ## Overview
 
 Interactive web-based fluid simulation: **1D Shallow Water Equations** discretized with
-**Smoothed Particle Hydrodynamics (SPH)**, rendered with WebGL. Originally the bachelor's thesis
+**Smoothed Particle Hydrodynamics (SPH)**, rendered in the browser. Originally the bachelor's thesis
 _"Interactive Simulation of Floods Using the SPH Method"_ (TUM, 2017), now being revived.
 
 Roadmap, decisions and ideas are in `planning/` – read `planning/README.md` first and keep it up to date.
@@ -17,7 +17,7 @@ Roadmap, decisions and ideas are in `planning/` – read `planning/README.md` fi
 
 ## Tech Stack
 
-Angular 22 (standalone, zoneless, signals) + Angular Material 3 + TypeScript 6, raw WebGL 1, Jest for tests, Prettier (config in `package.json`).
+Angular 22 (standalone, zoneless, signals) + Angular Material 3 + TypeScript 6, raw WebGL 1 (thesis UI) and 2D canvas (new UI), Jest for tests, Prettier (config in `package.json`).
 Commands: `npm start` (dev server), `npm run build`, `npm test`, `npm run format`.
 
 ## Project Structure

@@ -62,6 +62,7 @@
 - 2026-11-27 UI mockups as local standalone HTML files before Angular code – cheap to compare and discard.
 - 2026-11-28 Layout "immersive" (mockup A): full-screen canvas, controls in sky and ground areas, scenario sheet – uncluttered, clear selection step (rejected: page with cards below the canvas, side panel).
 - 2026-11-28 One smoothing length for simulation and visualization, no rendering settings – simpler UI (rejected: separate visualization h as in the thesis UI).
+- 2026-11-29 New UI renders with the 2D canvas API – sufficient for 1D shallow water, proven in the mockup; the cost is the CPU height evaluation anyway (rejected: copy of the WebGL renderer, originally a learning exercise; revisit only for 2D surfaces).
 - 2026-11-28 Boundaries shown with ~10% margins: solid = gray wall with half-transparent mirrored fluid, cyclic = thin line and continued fluid – makes the boundary condition visible (rejected: drawing only the 2h ghost zone).
 - 2026-11-26 Hot loops use index loops and compute abs/sign via comparisons – `for...of` was ~40% slower in Firefox, global `Math` lookups ~150x slower in Jest's vm contexts (rejected: other test runner, caching `Math.abs` – ~8% slower in Firefox).
 
