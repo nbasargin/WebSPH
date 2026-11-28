@@ -10,7 +10,7 @@
     "build:prod": "ng build --configuration=production --base-href=/WebSPH/",
     "watch": "ng build --watch --configuration development",
     "test": "jest",
-    "format": "prettier --write src planning *.md"
+    "format": "prettier --write src planning tools *.md"
   },
   "engines": {
     "node": "^22.22.3 || ^24.15.0 || >=26.0.0"

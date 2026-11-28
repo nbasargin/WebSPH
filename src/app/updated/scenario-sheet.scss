@@ -71,7 +71,11 @@ p {
 
 .thumbnail {
   flex: none;
-  aspect-ratio: 3 / 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
   margin-bottom: var(--glob-spacing-s);
 }
 

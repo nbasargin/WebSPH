@@ -40,6 +40,10 @@ export interface Preset {
   description: string;
   bounds: Bounds;
   fluidVolume: number;
+  /** simulation time shown on the scenario card (public/thumbnails/<id>.webp, see tools/thumbnails); none for custom */
+  thumbnailTime?: number;
+  /** x position the thumbnail is centered on (default: domain center), as far as the domain allows */
+  thumbnailCenter?: number;
   config: SimConfig;
 }
 
@@ -98,6 +102,7 @@ const defaults: Omit<SimConfig, 'preset'> = {
 export const presets: Preset[] = [
   {
     id: 'wet-dam-break',
+    thumbnailTime: 0,
     fluidVolume: 4.5,
     title: 'Wet dam break',
     description: 'A dam breaks with water on both sides – the classic test case.',
@@ -106,6 +111,7 @@ export const presets: Preset[] = [
   },
   {
     id: 'dry-dam-break',
+    thumbnailTime: 0,
     fluidVolume: 3.5,
     title: 'Dry dam break',
     description: 'A dam breaks onto dry ground. Stops at 0.5 s, before particles get too fast.',
@@ -114,6 +120,8 @@ export const presets: Preset[] = [
   },
   {
     id: 'collapsing-column',
+    thumbnailTime: 0,
+    thumbnailCenter: 0.5,
     fluidVolume: 2,
     title: 'Collapsing column',
     description: 'A water column collapses into two waves that wrap around the cyclic boundary.',
@@ -130,6 +138,7 @@ export const presets: Preset[] = [
   },
   {
     id: 'slope',
+    thumbnailTime: 7.5,
     fluidVolume: 3,
     title: 'Slope',
     description: 'Water flows down a constant slope and settles.',
@@ -146,6 +155,7 @@ export const presets: Preset[] = [
   },
   {
     id: 'tilting-ground',
+    thumbnailTime: 3.5,
     fluidVolume: 3,
     title: 'Tilting ground',
     description: 'The ground tilts back and forth and the water sloshes.',
@@ -162,6 +172,7 @@ export const presets: Preset[] = [
   },
   {
     id: 'fluid-separation',
+    thumbnailTime: 5,
     fluidVolume: 2.5,
     title: 'Fluid separation',
     description: 'Moving ground waves split the water into pools and merge them again.',
